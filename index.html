@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>にほんご - 日语复习</title>
+<style>
+/* ============ CSS Variables & Reset ============ */
+:root {
+  --green: #58CC02; --green-dark: #46A302; --green-light: #89E219;
+  --blue: #1CB0F6; --blue-dark: #1899D6; --purple: #CE82FF; --orange: #FF9600;
+  --red: #FF4B4B; --gold: #FFC800; --bg: #F7F7F7; --card: #FFFFFF;
+  --text: #3C3C3C; --sub: #777; --border: #E5E5E5; --shadow: 0 2px 8px rgba(0,0,0,0.08);
+  --radius: 16px; --radius-sm: 10px; --radius-xs: 6px;
+  --font: 'Segoe UI', 'Hiragino Sans', 'Microsoft YaHei', sans-serif;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:var(--font); background:var(--bg); color:var(--text); min-height:100vh; max-width:480px; margin:0 auto; position:relative; overflow-x:hidden; user-select:none; -webkit-tap-highlight-color:transparent; }
+
+/* ============ Top Bar ============ */
+.top-bar { display:flex; align-items:center; justify-content:space-between; padding:12px 16px; background:white; border-bottom:1px solid var(--border); position:sticky; top:0; z-index:100; }
+.top-bar .stat { display:flex; align-items:center; gap:6px; font-weight:700; font-size:15px; }
+.top-bar .stat .icon { font-size:20px; }
+.top-bar .hearts { display:flex; gap:2px; }
+.top-bar .heart { font-size:18px; transition:all 0.3s; }
+.top-bar .heart.lost { filter:grayscale(1); opacity:0.3; }
+.profile-avatar { width:36px; height:36px; border-radius:50%; background:var(--green); display:flex; align-items:center; justify-content:center; font-size:20px; color:white; }
+
+/* ============ Main Content ============ */
+.main-content { padding:16px; padding-bottom:90px; }
+.screen { display:none; animation:fadeIn 0.3s ease; }
+.screen.active { display:block; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+
+/* ============ Home Screen ============ */
+.module-tabs { display:flex; gap:8px; margin-bottom:20px; }
+.module-tab { flex:1; padding:10px; border-radius:var(--radius-sm); border:2px solid var(--border); text-align:center; cursor:pointer; font-weight:700; font-size:14px; transition:all 0.2s; background:white; }
+.module-tab.active { border-color:var(--green); background:#F0FFE0; color:var(--green-dark); }
+.module-tab.completed { border-color:var(--gold); background:#FFF8E0; }
+
+.path-container { position:relative; padding:10px 0; }
+.path-line { position:absolute; left:35px; top:0; bottom:0; width:4px; background:var(--border); border-radius:2px; }
+
+.lesson-node { display:flex; align-items:center; gap:14px; padding:10px 0; cursor:pointer; position:relative; z-index:1; }
+.lesson-circle { width:56px; height:56px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:800; color:white; flex-shrink:0; transition:all 0.2s; position:relative; }
+.lesson-circle.locked { background:#D1D1D1; color:#AAA; }
+.lesson-circle.active-lesson { background:var(--green); box-shadow:0 0 0 6px rgba(88,204,2,0.2); animation:pulse 2s infinite; }
+.lesson-circle.done { background:var(--green-dark); }
+.lesson-circle.done::after { content:'✓'; position:absolute; font-size:14px; }
+.lesson-info { flex:1; }
+.lesson-title { font-weight:700; font-size:15px; }
+.lesson-desc { font-size:12px; color:var(--sub); margin-top:2px; }
+.lesson-crown { font-size:16px; }
+@keyframes pulse { 0%,100% { box-shadow:0 0 0 6px rgba(88,204,2,0.2); } 50% { box-shadow:0 0 0 14px rgba(88,204,2,0.05); } }
+
+/* ============ Bottom Nav ============ */
+.bottom-nav { position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:480px; background:white; border-top:1px solid var(--border); display:flex; padding:8px 0 env(safe-area-inset-bottom); z-index:100; }
+.nav-item { flex:1; display:flex; flex-direction:column; align-items:center; gap:2px; cursor:pointer; padding:6px 0; color:var(--sub); transition:all 0.2s; font-size:11px; font-weight:600; }
+.nav-item .nav-icon { font-size:24px; }
+.nav-item.active { color:var(--green); }
+
+/* ============ Quiz Screen ============ */
+.quiz-header { display:flex; align-items:center; gap:10px; margin-bottom:16px; }
+.quiz-close { font-size:24px; cursor:pointer; padding:4px; color:var(--sub); }
+.quiz-progress-bar { flex:1; height:12px; background:var(--border); border-radius:6px; overflow:hidden; }
+.quiz-progress-fill { height:100%; background:var(--green); border-radius:6px; transition:width 0.4s ease; }
+.quiz-count { font-size:13px; color:var(--sub); font-weight:600; }
+
+.quiz-card { background:white; border-radius:var(--radius); padding:24px; box-shadow:var(--shadow); margin-bottom:16px; }
+.quiz-prompt { font-size:22px; font-weight:700; margin-bottom:5px; line-height:1.4; }
+.quiz-hint { font-size:13px; color:var(--sub); margin-bottom:16px; }
+
+.quiz-options { display:flex; flex-direction:column; gap:10px; }
+.quiz-option { padding:14px 16px; border:2px solid var(--border); border-radius:var(--radius-sm); cursor:pointer; font-size:16px; transition:all 0.15s; background:white; text-align:left; font-family:var(--font); display:flex; align-items:center; gap:10px; }
+.quiz-option:hover { border-color:var(--blue); background:#F0F8FF; }
+.quiz-option:active { transform:scale(0.98); }
+.quiz-option.correct { border-color:var(--green); background:#E5F8D0; animation:correctPop 0.4s; }
+.quiz-option.wrong { border-color:var(--red); background:#FFE5E5; animation:shake 0.4s; }
+.quiz-option .opt-letter { width:28px; height:28px; border-radius:50%; background:var(--bg); display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; flex-shrink:0; }
+
+.quiz-feedback { padding:14px 16px; border-radius:var(--radius-sm); margin-top:14px; font-size:14px; font-weight:600; display:none; }
+.quiz-feedback.show { display:block; animation:fadeIn 0.3s; }
+.quiz-feedback.correct { background:#E5F8D0; color:#3C7A00; }
+.quiz-feedback.wrong { background:#FFE5E5; color:#C00; }
+
+.quiz-continue { display:none; width:100%; padding:16px; border:none; border-radius:var(--radius-sm); background:var(--green); color:white; font-size:16px; font-weight:700; cursor:pointer; margin-top:12px; transition:all 0.2s; }
+.quiz-continue:hover { background:var(--green-dark); }
+.quiz-continue.show { display:block; }
+
+/* Arrange words quiz type */
+.word-chips { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; min-height:48px; padding:10px; border:2px dashed var(--border); border-radius:var(--radius-sm); }
+.word-chips.filled { border-color:var(--green); background:#FAFFFA; }
+.answer-zone .chip { background:var(--green); color:white; }
+.answer-zone .chip.selected { background:var(--green-dark); }
+.word-pool { display:flex; flex-wrap:wrap; gap:8px; }
+.chip { padding:10px 16px; border-radius:20px; font-size:15px; font-weight:600; cursor:pointer; transition:all 0.15s; border:2px solid var(--border); background:white; font-family:var(--font); }
+.chip:hover { border-color:var(--blue); }
+.chip:active { transform:scale(0.95); }
+
+/* ============ Result Screen ============ */
+.result-container { text-align:center; padding:30px 20px; }
+.result-emoji { font-size:72px; margin-bottom:16px; animation:bounce 0.6s; }
+@keyframes bounce { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-20px); } }
+.result-xp { font-size:28px; font-weight:800; color:var(--green); margin-bottom:4px; }
+.result-msg { font-size:16px; color:var(--sub); margin-bottom:24px; }
+.result-btn { padding:14px 40px; border:none; border-radius:var(--radius-sm); background:var(--green); color:white; font-size:16px; font-weight:700; cursor:pointer; }
+
+/* ============ Flashcard Screen ============ */
+.flashcard-scene { perspective:1000px; width:100%; height:260px; margin-bottom:20px; }
+.flashcard { width:100%; height:100%; position:relative; transform-style:preserve-3d; transition:transform 0.5s; cursor:pointer; }
+.flashcard.flipped { transform:rotateY(180deg); }
+.flashcard-face { position:absolute; width:100%; height:100%; backface-visibility:hidden; border-radius:var(--radius); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; box-shadow:var(--shadow); }
+.flashcard-front { background:white; border:2px solid var(--border); }
+.flashcard-back { background:var(--green); color:white; transform:rotateY(180deg); }
+.flashcard-word { font-size:36px; font-weight:700; margin-bottom:8px; }
+.flashcard-reading { font-size:18px; color:var(--sub); }
+.flashcard-meaning { font-size:28px; font-weight:700; margin-bottom:8px; }
+.flashcard-example { font-size:16px; opacity:0.9; margin-top:8px; }
+
+.flashcard-controls { display:flex; gap:12px; justify-content:center; }
+.flashcard-btn { flex:1; padding:14px; border:none; border-radius:var(--radius-sm); font-size:15px; font-weight:700; cursor:pointer; transition:all 0.2s; }
+.flashcard-btn.easy { background:#E5F8D0; color:var(--green-dark); }
+.flashcard-btn.hard { background:#FFE5E5; color:var(--red); }
+.flashcard-btn.next { background:var(--blue); color:white; }
+
+/* ============ Summary Screen ============ */
+.grammar-card { background:white; border-radius:var(--radius); padding:18px; margin-bottom:12px; box-shadow:var(--shadow); border-left:4px solid var(--green); }
+.grammar-card .g-title { font-weight:700; font-size:16px; color:var(--green-dark); margin-bottom:8px; }
+.grammar-card .g-formula { background:#F7F7F7; padding:8px 12px; border-radius:var(--radius-xs); font-size:14px; margin:8px 0; font-family:monospace; }
+.grammar-card .g-example { font-size:15px; margin-top:6px; }
+.grammar-card .g-example .jp { color:#333; }
+.grammar-card .g-example .cn { color:var(--sub); font-size:13px; display:block; }
+
+.vocab-filter { display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
+.vocab-filter .vf-chip { padding:6px 14px; border-radius:20px; border:2px solid var(--border); font-size:13px; font-weight:600; cursor:pointer; background:white; transition:all 0.2s; }
+.vocab-filter .vf-chip.active { border-color:var(--green); background:#F0FFE0; color:var(--green-dark); }
+
+/* ============ Dialogue Screen ============ */
+.dialogue-chat { display:flex; flex-direction:column; gap:14px; margin-bottom:16px; min-height:300px; max-height:50vh; overflow-y:auto; }
+.dialogue-msg { display:flex; gap:10px; animation:fadeIn 0.3s; }
+.dialogue-msg.mascot { flex-direction:row; }
+.dialogue-msg.user { flex-direction:row-reverse; }
+.dialogue-avatar { width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0; }
+.dialogue-msg.mascot .dialogue-avatar { background:#F0FFE0; }
+.dialogue-msg.user .dialogue-avatar { background:#E3F0FF; }
+.dialogue-bubble { max-width:75%; padding:14px 16px; border-radius:18px; font-size:15px; line-height:1.5; }
+.dialogue-msg.mascot .dialogue-bubble { background:white; border-bottom-left-radius:4px; box-shadow:var(--shadow); }
+.dialogue-msg.user .dialogue-bubble { background:var(--green); color:white; border-bottom-right-radius:4px; }
+.dialogue-bubble .jp { font-size:16px; font-weight:600; }
+.dialogue-bubble .cn { font-size:12px; opacity:0.7; margin-top:4px; display:block; }
+
+.dialogue-scene-info { background:white; border-radius:var(--radius-sm); padding:12px 16px; margin-bottom:14px; box-shadow:var(--shadow); display:flex; align-items:center; gap:10px; }
+.dialogue-scene-info .scene-icon { font-size:28px; }
+.dialogue-scene-info .scene-title { font-weight:700; font-size:14px; }
+.dialogue-scene-info .scene-desc { font-size:12px; color:var(--sub); }
+
+.dialogue-choices { display:flex; flex-direction:column; gap:8px; }
+.dialogue-choice { padding:13px 16px; border:2px solid var(--border); border-radius:var(--radius-sm); cursor:pointer; font-size:14px; background:white; transition:all 0.15s; text-align:left; font-family:var(--font); }
+.dialogue-choice:hover { border-color:var(--green); background:#F8FFF0; }
+.dialogue-choice:active { transform:scale(0.98); }
+.dialogue-choice .c-jp { font-weight:600; }
+.dialogue-choice .c-cn { font-size:12px; color:var(--sub); display:block; }
+
+.dialogue-end { text-align:center; padding:20px; }
+.dialogue-end .end-icon { font-size:48px; }
+
+/* ============ Toast / Modals ============ */
+.toast { position:fixed; top:20px; left:50%; transform:translateX(-50%); background:#333; color:white; padding:12px 24px; border-radius:30px; font-weight:700; font-size:14px; z-index:200; animation:slideDown 0.3s ease; pointer-events:none; }
+@keyframes slideDown { from { opacity:0; transform:translateX(-50%) translateY(-30px); } to { opacity:1; transform:translateX(-50%) translateY(0); } }
+.toast.xp { background:var(--green); }
+
+/* ============ Responsive ============ */
+@media (max-width:360px) {
+  .quiz-prompt { font-size:18px; }
+  .flashcard-word { font-size:28px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Top Bar -->
+<div class="top-bar">
+  <div class="stat" title="连续学习天数">
+    <span class="icon">🔥</span><span id="streakCount">0</span>
+  </div>
+  <div class="stat" title="经验值">
+    <span class="icon">⭐</span><span id="xpCount">0</span>
+  </div>
+  <div class="hearts" id="heartsContainer">
+    <span class="heart">❤️</span><span class="heart">❤️</span><span class="heart">❤️</span><span class="heart">❤️</span><span class="heart">❤️</span>
+  </div>
+  <div class="profile-avatar">🇯🇵</div>
+</div>
+
+<!-- Main Content -->
+<div class="main-content">
+
+  <!-- HOME SCREEN -->
+  <div id="homeScreen" class="screen active">
+    <div class="module-tabs" id="moduleTabs">
+      <div class="module-tab active" data-module="A">🟢 A模块<br><small>第2~6课</small></div>
+      <div class="module-tab" data-module="B">🔵 B模块<br><small>第7~12课</small></div>
+      <div class="module-tab" data-module="C">🟣 C模块<br><small>第1~6课</small></div>
+    </div>
+    <div class="path-container" id="lessonPath"></div>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div id="quizScreen" class="screen">
+    <div class="quiz-header">
+      <span class="quiz-close" onclick="closeQuiz()">✕</span>
+      <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quizProgressFill" style="width:0%"></div></div>
+      <span class="quiz-count" id="quizCount">1/5</span>
+    </div>
+    <div id="quizContent"></div>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div id="resultScreen" class="screen">
+    <div class="result-container">
+      <div class="result-emoji" id="resultEmoji">🎉</div>
+      <div class="result-xp" id="resultXP">+15 XP</div>
+      <div class="result-msg" id="resultMsg">太棒了！</div>
+      <button class="result-btn" onclick="backToHome()">继续学习</button>
+    </div>
+  </div>
+
+  <!-- FLASHCARD SCREEN -->
+  <div id="flashcardScreen" class="screen">
+    <div class="quiz-header">
+      <span class="quiz-close" onclick="showScreen('homeScreen')">✕</span>
+      <div style="flex:1;font-weight:700;font-size:15px;">📇 单词闪卡</div>
+      <span style="font-size:13px;color:var(--sub)" id="flashcardCount">1/10</span>
+    </div>
+    <div class="vocab-filter" id="flashcardFilter"></div>
+    <div class="flashcard-scene" onclick="flipCard()">
+      <div class="flashcard" id="flashcard">
+        <div class="flashcard-face flashcard-front">
+          <div class="flashcard-word" id="fcWord">日本語</div>
+          <div class="flashcard-reading" id="fcReading">にほんご</div>
+          <div style="font-size:13px;color:var(--sub);margin-top:12px;">👆 点击翻转</div>
+        </div>
+        <div class="flashcard-face flashcard-back">
+          <div class="flashcard-meaning" id="fcMeaning">日语</div>
+          <div class="flashcard-example" id="fcExample"></div>
+        </div>
+      </div>
+    </div>
+    <div class="flashcard-controls">
+      <button class="flashcard-btn hard" onclick="flashcardRate('hard')">😣 再练</button>
+      <button class="flashcard-btn next" onclick="flashcardRate('next')">👉 下一张</button>
+      <button class="flashcard-btn easy" onclick="flashcardRate('easy')">😊 记住了</button>
+    </div>
+  </div>
+
+  <!-- DIALOGUE SCREEN -->
+  <div id="dialogueScreen" class="screen">
+    <div class="quiz-header">
+      <span class="quiz-close" onclick="showScreen('homeScreen')">✕</span>
+      <div style="flex:1;font-weight:700;font-size:15px;">💬 对话练习</div>
+      <span style="font-size:13px;color:var(--sub);cursor:pointer" onclick="changeDialogueScene()">🔄 换场景</span>
+    </div>
+    <div class="dialogue-scene-info" id="dialogueSceneInfo"></div>
+    <div class="dialogue-chat" id="dialogueChat"></div>
+    <div class="dialogue-choices" id="dialogueChoices"></div>
+    <div id="dialogueEnd" style="display:none;"></div>
+  </div>
+
+  <!-- SUMMARY / REVIEW SCREEN -->
+  <div id="summaryScreen" class="screen">
+    <div class="quiz-header">
+      <span class="quiz-close" onclick="showScreen('homeScreen')">✕</span>
+      <div style="flex:1;font-weight:700;font-size:15px;">📖 知识点总结</div>
+      <span style="font-size:13px;color:var(--sub)" id="summaryCount"></span>
+    </div>
+    <div id="summaryContent"></div>
+  </div>
+
+</div>
+
+<!-- Bottom Nav -->
+<div class="bottom-nav">
+  <div class="nav-item active" data-screen="homeScreen" onclick="showScreen('homeScreen')">
+    <span class="nav-icon">🏠</span> 主页
+  </div>
+  <div class="nav-item" data-screen="summaryScreen" onclick="showScreen('summaryScreen')">
+    <span class="nav-icon">📖</span> 知识点
+  </div>
+  <div class="nav-item" data-screen="flashcardScreen" onclick="showScreen('flashcardScreen')">
+    <span class="nav-icon">📇</span> 闪卡
+  </div>
+  <div class="nav-item" data-screen="dialogueScreen" onclick="showScreen('dialogueScreen')">
+    <span class="nav-icon">💬</span> 对话
+  </div>
+  <div class="nav-item" data-screen="quizScreen" onclick="showRandomQuiz()">
+    <span class="nav-icon">🎯</span> 挑战
+  </div>
+</div>
+
+<script>
+// ==================== DATA LAYER ====================
+const MODULES = {
+  A: { name:'A模块', teacher:'瓜子', color:'#58CC02', icon:'🟢', lessons:[
+    { id:'A2', num:2, title:'形容词与问候', desc:'形容词分类·连体形·日常问候', vocab:[
+      { jp:'おはよう', read:'ohayou', cn:'早上好', ex:'おはようございます' },
+      { jp:'こんにちは', read:'konnichiwa', cn:'你好/下午好', ex:'こんにちは、王さん。' },
+      { jp:'こんばんは', read:'konbanwa', cn:'晚上好', ex:'' },
+      { jp:'すみません', read:'sumimasen', cn:'对不起/打扰一下', ex:'すみません、駅はどこですか。' },
+      { jp:'さようなら', read:'sayounara', cn:'再见', ex:'さようなら、また明日。' },
+      { jp:'はじめまして', read:'hajimemashite', cn:'初次见面', ex:'はじめまして、どうぞよろしく。' },
+      { jp:'わたし', read:'watashi', cn:'我', ex:'わたしは学生です。' },
+      { jp:'がくせい', read:'gakusei', cn:'学生', ex:'' },
+    ], grammar:[
+      { title:'N1はN2です', formula:'N1 + は + N2 + です', meaning:'N1是N2', exJp:'わたしは学生です。', exCn:'我是学生。' },
+      { title:'N1で、N2です', formula:'N1 + で、N2 + です', meaning:'既是N1又是N2', exJp:'李さんは先生で、医者です。', exCn:'小李既是老师，又是医生。' },
+    ], questions:[
+      { type:'choice', prompt:'「おはよう」是什么意思？', options:['早上好','晚上好','再见','谢谢'], answer:0 },
+      { type:'choice', prompt:'「わたしは学生です」的正确翻译是？', options:['我是老师','我是学生','他是学生','你是医生'], answer:1 },
+      { type:'fill', prompt:'わたし＿＿学生です。（选择正确的助词）', options:['は','が','を','に'], answer:0 },
+      { type:'arrange', prompt:'请排列句子：我是日本人。', pool:['日本人','は','です','わたし'], answer:['わたし','は','日本人','です'] },
+      { type:'choice', prompt:'「すみません」不能用于以下哪个场景？', options:['道歉','道谢（带歉意）','打招呼问好','请别人让路'], answer:2 },
+    ]},
+    { id:'A3', num:3, title:'形容词连体形', desc:'形容词连体形·それから', vocab:[
+      { jp:'おもしろい', read:'omoshiroi', cn:'有趣的', ex:'おもしろい本です。' },
+      { jp:'たのしい', read:'tanoshii', cn:'快乐的', ex:'たのしい旅行でした。' },
+      { jp:'やさしい', read:'yasashii', cn:'简单的/温柔的', ex:'やさしい日本語の本。' },
+      { jp:'むずかしい', read:'muzukashii', cn:'难的', ex:'日本語はむずかしいです。' },
+      { jp:'それから', read:'sorekara', cn:'然后/还有', ex:'りんご、それからバナナ。' },
+    ], grammar:[
+      { title:'A1连体形', formula:'A1い + N', meaning:'形容词直接修饰名词', exJp:'おもしろい本', exCn:'有趣的书' },
+      { title:'それから', formula:'A、それからB', meaning:'并列连接（然后，还有）', exJp:'図書館で本を読みました。それから、買い物しました。', exCn:'在图书馆看了书，然后去购物了。' },
+    ], questions:[
+      { type:'choice', prompt:'「おもしろい本」的意思是？', options:['无聊的书','有趣的书','难的书','旧书'], answer:1 },
+      { type:'choice', prompt:'「それから」用于表达什么？', options:['转折','原因','并列/顺序','假设'], answer:2 },
+      { type:'fill', prompt:'形容词直接修饰名词时，A1保留词尾＿＿。', options:['い','な','た','く'], answer:0 },
+    ]},
+    { id:'A4', num:4, title:'形容词过去式', desc:'形容词过去式·比较句型', vocab:[
+      { jp:'たかい', read:'takai', cn:'高的/贵的', ex:'たかい山' },
+      { jp:'やすい', read:'yasui', cn:'便宜的', ex:'やすい服' },
+      { jp:'あつい', read:'atsui', cn:'热的', ex:'あつい日' },
+      { jp:'さむい', read:'samui', cn:'冷的', ex:'さむい朝' },
+    ], grammar:[
+      { title:'A1过去式', formula:'A1い→かった + です', meaning:'形容词过去式', exJp:'昨日はあつかったです。', exCn:'昨天很热。' },
+      { title:'A1否定过去', formula:'A1く→くなかった + です', meaning:'形容词否定过去', exJp:'昨日はあつくなかったです。', exCn:'昨天不热。' },
+      { title:'比较', formula:'AはBより + Adj', meaning:'A比B更...', exJp:'日本は中国より小さいです。', exCn:'日本比中国小。' },
+    ], questions:[
+      { type:'choice', prompt:'「あつい」的过去式是？', options:['あついでした','あつかったです','あついかった','あつくです'], answer:1 },
+      { type:'choice', prompt:'「日本は中国より小さいです」正确的翻译是？', options:['日本和中国一样大','日本比中国小','中国比日本小','日本很大'], answer:1 },
+    ]},
+    { id:'A5', num:5, title:'动词分类·ます形', desc:'三类动词·ます形活用', vocab:[
+      { jp:'たべる', read:'taberu', cn:'吃', ex:'ご飯を食べます。' },
+      { jp:'のむ', read:'nomu', cn:'喝', ex:'水を飲みます。' },
+      { jp:'いく', read:'iku', cn:'去', ex:'学校に行きます。' },
+      { jp:'くる', read:'kuru', cn:'来', ex:'友達が来ます。' },
+      { jp:'する', read:'suru', cn:'做', ex:'宿題をします。' },
+    ], grammar:[
+      { title:'动词三类', formula:'V1(五段)·V2(一段)·V3(カ变/サ变)', meaning:'V1:词尾う段; V2:词尾る+前い/え段; V3:する/来る', exJp:'書く(V1)·食べる(V2)·する(V3)', exCn:'' },
+      { title:'ます形', formula:'V1:う→い+ます; V2:去る+ます; V3:する→します,来る→来ます', meaning:'礼貌体', exJp:'毎日日本語を勉強します。', exCn:'每天学习日语。' },
+    ], questions:[
+      { type:'choice', prompt:'「食べる」的ます形是？', options:['食べます','食べります','食べします','食べました'], answer:0 },
+      { type:'choice', prompt:'「飲む」属于哪类动词？', options:['V1(五段)','V2(一段)','V3(サ变)','V3(カ变)'], answer:0 },
+    ]},
+    { id:'A6', num:6, title:'动词句·助词应用', desc:'に/で/を/へ的用法', vocab:[
+      { jp:'に', read:'ni', cn:'时间点/目的地/对象', ex:'7時に起きます。' },
+      { jp:'で', read:'de', cn:'场所/手段', ex:'箸で食べます。' },
+      { jp:'を', read:'wo', cn:'宾语/出发点', ex:'本を読みます。' },
+      { jp:'へ', read:'e', cn:'方向', ex:'日本へ行きます。' },
+    ], grammar:[
+      { title:'に', formula:'时间にV / 场所にV', meaning:'时间点/移动目的地', exJp:'7時に学校に行きます。', exCn:'7点去学校。' },
+      { title:'で', formula:'场所でV / 工具でV', meaning:'动作场所/手段方式', exJp:'図書館で勉強します。', exCn:'在图书馆学习。' },
+      { title:'を', formula:'NをV / 场所をV(移动)', meaning:'动作对象/移动经过', exJp:'公園を散歩します。', exCn:'在公园散步。' },
+    ], questions:[
+      { type:'fill', prompt:'7時＿＿学校に行きます。', options:['に','で','を','へ'], answer:0 },
+      { type:'fill', prompt:'図書館＿＿勉強します。', options:['に','で','を','へ'], answer:1 },
+      { type:'fill', prompt:'本＿＿読みます。', options:['に','で','を','へ'], answer:2 },
+    ]},
+  ]},
+  B: { name:'B模块', teacher:'宝鱼', color:'#1CB0F6', icon:'🔵', lessons:[
+    { id:'B7', num:7, title:'案内·方位词·存在句', desc:'方位词·存在句·あります/います', vocab:[
+      { jp:'うえ', read:'ue', cn:'上面', ex:'机の上に本があります。' },
+      { jp:'した', read:'shita', cn:'下面', ex:'' },
+      { jp:'まえ', read:'mae', cn:'前面', ex:'' },
+      { jp:'うしろ', read:'ushiro', cn:'后面', ex:'' },
+      { jp:'となり', read:'tonari', cn:'旁边', ex:'' },
+      { jp:'なか', read:'naka', cn:'里面', ex:'' },
+      { jp:'あります', read:'arimasu', cn:'有（无生命）', ex:'本があります。' },
+      { jp:'います', read:'imasu', cn:'有（有生命）', ex:'猫がいます。' },
+    ], grammar:[
+      { title:'存在句(物)', formula:'場所にNがあります / Nは場所にあります', meaning:'某处有某物 / 某物在某处', exJp:'机の上に本があります。', exCn:'桌子上有书。' },
+      { title:'存在句(人/动物)', formula:'場所にNがいます', meaning:'某处有某人/动物', exJp:'教室に学生がいます。', exCn:'教室里有学生。' },
+    ], questions:[
+      { type:'choice', prompt:'「机の上に本があります」意思是？', options:['桌子下面有书','桌子上有书','书在桌子上面','桌子上面没有书'], answer:1 },
+      { type:'fill', prompt:'教室に学生＿＿います。', options:['は','が','を','に'], answer:1 },
+      { type:'choice', prompt:'有生命的"有"用哪个？', options:['あります','います','です','でした'], answer:1 },
+    ]},
+    { id:'B8', num:8, title:'授受动词·数量词', desc:'あげる/くれる/もらう·数量表达', vocab:[
+      { jp:'あげる', read:'ageru', cn:'给（我给别人）', ex:'友達にプレゼントをあげました。' },
+      { jp:'くれる', read:'kureru', cn:'给（别人给我）', ex:'友達がプレゼントをくれました。' },
+      { jp:'もらう', read:'morau', cn:'得到/收到', ex:'友達からプレゼントをもらいました。' },
+    ], grammar:[
+      { title:'授受动词', formula:'AはBに～をあげる/くれる/もらう', meaning:'给予与接收关系', exJp:'私は友達に花をあげました。', exCn:'我送了花给朋友。' },
+    ], questions:[
+      { type:'choice', prompt:'「友達がプレゼントをくれました」的视角是？', options:['我给朋友','朋友给我','朋友之间','两者都有'], answer:1 },
+      { type:'choice', prompt:'「もらう」表示？', options:['给予','得到','赠送','交换'], answer:1 },
+    ]},
+    { id:'B9', num:9, title:'愿望·目的', desc:'～たい·～ほしい·～に行く', vocab:[
+      { jp:'たい', read:'tai', cn:'想（做某事）', ex:'日本に行きたいです。' },
+      { jp:'ほしい', read:'hoshii', cn:'想要（某物）', ex:'新しいカメラがほしいです。' },
+    ], grammar:[
+      { title:'愿望(动作)', formula:'Vます去ます+たい', meaning:'想做~', exJp:'すしを食べたいです。', exCn:'想吃寿司。' },
+      { title:'愿望(物品)', formula:'Nがほしい', meaning:'想要某物', exJp:'新車がほしいです。', exCn:'想要新车。' },
+    ], questions:[
+      { type:'choice', prompt:'「日本に行きたい」的否定是？', options:['行きたくない','行かない','行きません','行かなかった'], answer:0 },
+    ]},
+    { id:'B10', num:10, title:'て形·进行时', desc:'て形活用·ている进行/状态', vocab:[
+      { jp:'うたう', read:'utau', cn:'唱', ex:'歌を歌っています。' },
+      { jp:'およぐ', read:'oyogu', cn:'游泳', ex:'' },
+    ], grammar:[
+      { title:'て形变形', formula:'V1:うつる→って/むぶぬ→んで/く→いて/ぐ→いで/す→して; V2:去る+て; V3:して/来て', meaning:'连接用', exJp:'待ってください。', exCn:'请等一下。' },
+      { title:'ている', formula:'Vて+いる', meaning:'正在做/状态持续', exJp:'今、勉強しています。', exCn:'正在学习。' },
+    ], questions:[
+      { type:'choice', prompt:'「書く」的て形是？', options:['書いて','書って','書んで','書て'], answer:0 },
+      { type:'choice', prompt:'「ている」表示什么意思？', options:['过去','否定','正在进行','愿望'], answer:2 },
+    ]},
+    { id:'B11', num:11, title:'た形·过去式·经历', desc:'た形活用·～たことがある', vocab:[
+      { jp:'みる', read:'miru', cn:'看', ex:'映画を見ました。' },
+    ], grammar:[
+      { title:'た形', formula:'同て形（て→た/で→だ）', meaning:'过去/完了', exJp:'昨日、映画を見た。', exCn:'昨天看了电影。' },
+      { title:'经历', formula:'Vた+ことがある', meaning:'有过~经历', exJp:'日本に行ったことがあります。', exCn:'我去过日本。' },
+    ], questions:[
+      { type:'choice', prompt:'「読む」的た形是？', options:['読んだ','読いた','読った','読んだた'], answer:0 },
+      { type:'choice', prompt:'「日本に行ったことがあります」意思是？', options:['想去日本','正在去日本','去过日本','不去日本'], answer:2 },
+    ]},
+    { id:'B12', num:12, title:'ない形·禁止·义务', desc:'ない形活用·禁止/义务表达', vocab:[], grammar:[
+      { title:'ない形', formula:'V1:う→あ+ない; V2:去る+ない; V3:しない/来ない', meaning:'否定', exJp:'肉を食べない。', exCn:'不吃肉。' },
+      { title:'禁止', formula:'Vる+な', meaning:'不要~', exJp:'タバコを吸うな。', exCn:'不要抽烟。' },
+      { title:'义务', formula:'Vない+といけない / Vなければならない', meaning:'必须~', exJp:'宿題をしなければならない。', exCn:'必须做作业。' },
+    ], questions:[
+      { type:'choice', prompt:'「食べる」的ない形是？', options:['食べない','食べらない','食べないる','食べした'], answer:0 },
+      { type:'choice', prompt:'表示"必须"的是？', options:['食べるな','食べなくてもいい','食べなければならない','食べたい'], answer:2 },
+    ]},
+  ]},
+  C: { name:'C模块', teacher:'鲁鲁修', color:'#CE82FF', icon:'🟣', lessons:[
+    { id:'C1', num:1, title:'动词类型·基本句型', desc:'动词分类复习·基本句型深化', vocab:[
+      { jp:'によって', read:'niyotte', cn:'根据/由于', ex:'人によって考えが違います。' },
+    ], grammar:[
+      { title:'によって', formula:'N+によって', meaning:'根据~而不同 / 由于~（客观原因）', exJp:'人によって考えが違います。', exCn:'想法因人而异。' },
+    ], questions:[
+      { type:'choice', prompt:'「人によって考えが違います」意思是？', options:['人各不相同','想法因人而异','人改变了想法','大家都一样'], answer:1 },
+    ]},
+    { id:'C2', num:2, title:'授受·原因', desc:'授受关系深化·因果关系', vocab:[], grammar:[
+      { title:'～のは～からだ', formula:'简体句+のは+简体句+からだ', meaning:'之所以~是因为~', exJp:'新しいスマホを買わないのは、お金がないからだ。', exCn:'之所以不买新手机，是因为没有钱。' },
+      { title:'～おかげで', formula:'Vた/A/Nの+おかげで', meaning:'多亏了~', exJp:'みんなが頑張ったおかげで、優勝した。', exCn:'多亏大家努力，拿了冠军。' },
+    ], questions:[
+      { type:'choice', prompt:'「おかげで」通常表示什么？', options:['消极原因','积极原因','假设','转折'], answer:1 },
+    ]},
+    { id:'C3', num:3, title:'条件·假定', desc:'と/ば/たら/なら 四大条件', vocab:[], grammar:[
+      { title:'と(恒常条件)', formula:'Vる+と', meaning:'一~就~(必然)', exJp:'右に曲がると、図書館が見えます。', exCn:'向右转就能看到图书馆。' },
+      { title:'ば(假定)', formula:'V1:う→え+ば; V2:る→れば; する→すれば; 来る→来れば', meaning:'如果~的话', exJp:'急げば、間に合います。', exCn:'如果赶快的话，来得及。' },
+      { title:'たら', formula:'Vた+ら', meaning:'~之后 / 如果~的话', exJp:'成田空港に着いたら、電話してください。', exCn:'到了成田机场后，请给我打电话。' },
+    ], questions:[
+      { type:'choice', prompt:'「書く」的ば形是？', options:['書けば','書けば','書くば','書かば'], answer:0 },
+      { type:'fill', prompt:'右に＿＿、図書館が見えます。', options:['曲がると','曲がって','曲がった','曲がれば'], answer:0 },
+    ]},
+    { id:'C4', num:4, title:'被动·使役', desc:'被动形·使役形', vocab:[], grammar:[
+      { title:'被动形', formula:'V1:う→あ+れる; V2:る→られる; V3:される/来られる', meaning:'被~', exJp:'先生に褒められました。', exCn:'被老师表扬了。' },
+      { title:'使役形', formula:'V1:う→あ+せる; V2:る→させる; V3:させる/来させる', meaning:'让~做', exJp:'母は子供に野菜を食べさせました。', exCn:'妈妈让孩子吃了蔬菜。' },
+    ], questions:[
+      { type:'choice', prompt:'「食べる」的被动形是？', options:['食べられる','食べさせる','食べれる','食べたれる'], answer:0 },
+      { type:'choice', prompt:'「行く」的使役形是？', options:['行かれる','行かせる','行ける','行くせる'], answer:1 },
+    ]},
+    { id:'C5', num:5, title:'敬语', desc:'尊敬语·谦让语·郑重语', vocab:[
+      { jp:'いらっしゃる', read:'irassharu', cn:'在/去/来(尊)', ex:'' },
+      { jp:'おっしゃる', read:'ossharu', cn:'说(尊)', ex:'' },
+      { jp:'いたす', read:'itasu', cn:'做(谦)', ex:'' },
+      { jp:'まいる', read:'mairu', cn:'去/来(谦)', ex:'' },
+      { jp:'おる', read:'oru', cn:'在(谦)', ex:'' },
+    ], grammar:[
+      { title:'尊敬语', formula:'お+Vます+になる / 特殊尊敬动词', meaning:'抬高对方', exJp:'社長はもうお帰りになりました。', exCn:'社长已经回去了。' },
+      { title:'谦让语', formula:'お+Vます+する / 特殊谦让动词', meaning:'降低自己', exJp:'私がお持ちします。', exCn:'我来拿。' },
+    ], questions:[
+      { type:'choice', prompt:'「いらっしゃる」是哪个动词的敬语？', options:['食べる','いる/行く/来る','する','言う'], answer:1 },
+      { type:'choice', prompt:'谦让语是用于？', options:['抬高对方','降低自己','客观描述','命令'], answer:1 },
+    ]},
+    { id:'C6', num:6, title:'综合复习·N4听力', desc:'总复习·N4级综合训练', vocab:[], grammar:[
+      { title:'四大条件总结', formula:'と(必然)·ば(假定)·たら(确定/假定)·なら(话题)', meaning:'根据语境选择条件表达', exJp:'' },
+      { title:'授受+敬语', formula:'～てあげる/くれる/もらう + 敬语', meaning:'复合敬语表达', exJp:'先生が教えてくださいました。', exCn:'老师教了我。' },
+    ], questions:[
+      { type:'choice', prompt:'以下哪个是"如果~的话"的敬语语境常用表达？', options:['～と','～ば','～たら','～なら'], answer:2 },
+    ]},
+  ]}
+};
+
+// Flatten all lessons, all vocab, and all questions
+const ALL_LESSONS = [];
+const ALL_VOCAB = [];
+for (const [modKey, mod] of Object.entries(MODULES)) {
+  for (const lesson of mod.lessons) {
+    ALL_LESSONS.push({ ...lesson, module:modKey, moduleName:mod.name, color:mod.color });
+    for (const v of lesson.vocab) {
+      ALL_VOCAB.push({ ...v, lessonId:lesson.id, module:modKey });
+    }
+  }
+}
+
+// ==================== STATE MANAGEMENT ====================
+const DEFAULT_STATE = {
+  xp: 0, streak: 0, lastStudyDate: '',
+  hearts: 5, heartsTimer: null,
+  completedLessons: {},  // { 'A2': stars, ... }
+  completedQuestions: {}, // { 'A2': [correctCount, totalCount] }
+  hardCards: [],          // vocab indices user struggled with
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('jpReviewState');
+    return raw ? { ...DEFAULT_STATE, ...JSON.parse(raw) } : { ...DEFAULT_STATE };
+  } catch { return { ...DEFAULT_STATE }; }
+}
+function saveState(s) {
+  localStorage.setItem('jpReviewState', JSON.stringify(s));
+}
+
+let state = loadState();
+
+// Check streak
+function updateStreak() {
+  const today = new Date().toISOString().slice(0,10);
+  if (state.lastStudyDate === today) return;
+  const yesterday = new Date(Date.now()-86400000).toISOString().slice(0,10);
+  if (state.lastStudyDate === yesterday) { state.streak++; }
+  else if (state.lastStudyDate && state.lastStudyDate !== today) { state.streak = 1; }
+  else if (!state.lastStudyDate) { state.streak = 1; }
+  state.lastStudyDate = today;
+  saveState(state);
+}
+function addXP(amount) {
+  state.xp += amount;
+  updateStreak();
+  saveState(state);
+  updateTopBar();
+  showToast(`+${amount} XP`, 'xp');
+}
+function loseHeart() {
+  if (state.hearts <= 0) return;
+  state.hearts--;
+  saveState(state);
+  updateTopBar();
+  if (state.hearts <= 0) {
+    setTimeout(() => {
+      if (confirm('❤️ 生命值耗尽了！等待回复或开始新的学习？\n(点击确定重新开始)')) {
+        state.hearts = 5;
+        saveState(state);
+        updateTopBar();
+        showToast('❤️ 生命已恢复！');
+      }
+    }, 500);
+  }
+}
+function updateTopBar() {
+  document.getElementById('streakCount').textContent = state.streak;
+  document.getElementById('xpCount').textContent = state.xp;
+  const hc = document.getElementById('heartsContainer');
+  let html = '';
+  for (let i=0; i<5; i++) {
+    html += `<span class="heart${i >= state.hearts ? ' lost' : ''}">❤️</span>`;
+  }
+  hc.innerHTML = html;
+}
+
+// ==================== SCREEN ROUTING ====================
+let currentScreen = 'homeScreen';
+function showScreen(screenId) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(screenId).classList.add('active');
+  currentScreen = screenId;
+  // Update bottom nav
+  document.querySelectorAll('.nav-item').forEach(n => {
+    n.classList.toggle('active', n.dataset.screen === screenId);
+  });
+
+  if (screenId === 'homeScreen') renderHome();
+  if (screenId === 'flashcardScreen') { initFlashcards(); renderFlashcard(); }
+  if (screenId === 'summaryScreen') renderSummary();
+  if (screenId === 'dialogueScreen') { initDialogue(); renderDialogueScene(); }
+}
+
+// ==================== HOME SCREEN ====================
+let currentModule = 'A';
+
+function renderHome() {
+  document.querySelectorAll('.module-tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.module === currentModule);
+  });
+  renderLessonPath();
+  updateTopBar();
+}
+
+function renderLessonPath() {
+  const mod = MODULES[currentModule];
+  const container = document.getElementById('lessonPath');
+  let html = '';
+  mod.lessons.forEach((lesson, i) => {
+    const completed = state.completedLessons[lesson.id];
+    const isAvailable = i === 0 || state.completedLessons[mod.lessons[i-1].id];
+    let cls = 'lesson-circle';
+    if (completed) cls += ' done';
+    else if (isAvailable) cls += ' active-lesson';
+    else cls += ' locked';
+    const stars = completed ? '⭐'.repeat(completed) : '';
+    html += `
+      <div class="lesson-node" onclick="${isAvailable||completed ? `startLesson('${lesson.id}')` : ''}">
+        <div class="${cls}">${completed ? '' : lesson.num}</div>
+        <div class="lesson-info">
+          <div class="lesson-title">第${lesson.num}课 ${lesson.title}</div>
+          <div class="lesson-desc">${lesson.desc} ${stars}</div>
+        </div>
+        <div class="lesson-crown">${completed ? (completed>=3 ? '👑' : '⭐') : ''}</div>
+      </div>`;
+    if (i < mod.lessons.length - 1) {
+      html += `<div style="height:8px;"></div>`;
+    }
+  });
+  container.innerHTML = html;
+}
+
+// Module tab click
+document.getElementById('moduleTabs').addEventListener('click', e => {
+  const tab = e.target.closest('.module-tab');
+  if (!tab) return;
+  currentModule = tab.dataset.module;
+  renderHome();
+});
+
+// ==================== QUIZ ENGINE ====================
+let currentQuiz = null;
+let quizLessonId = null;
+
+function startLesson(lessonId) {
+  const lesson = ALL_LESSONS.find(l => l.id === lessonId);
+  if (!lesson) return;
+  if (lesson.questions.length === 0) {
+    showToast('该课暂无题目，即将开放！');
+    return;
+  }
+  quizLessonId = lessonId;
+  currentQuiz = {
+    lesson,
+    questions: [...lesson.questions],
+    currentIndex: 0,
+    correctCount: 0,
+    answered: false,
+  };
+  showScreen('quizScreen');
+  renderQuizQuestion();
+}
+
+function showRandomQuiz() {
+  const allQLessons = ALL_LESSONS.filter(l => l.questions.length > 0);
+  if (allQLessons.length === 0) { showToast('暂无可用题目'); return; }
+  const lesson = allQLessons[Math.floor(Math.random() * allQLessons.length)];
+  startLesson(lesson.id);
+}
+
+function closeQuiz() {
+  currentQuiz = null;
+  quizLessonId = null;
+  showScreen('homeScreen');
+}
+
+function renderQuizQuestion() {
+  if (!currentQuiz) return;
+  const q = currentQuiz.questions[currentQuiz.currentIndex];
+  const total = currentQuiz.questions.length;
+  const idx = currentQuiz.currentIndex + 1;
+
+  document.getElementById('quizProgressFill').style.width = `${(idx-1)/total*100}%`;
+  document.getElementById('quizCount').textContent = `${idx}/${total}`;
+  document.getElementById('quizContent').innerHTML = '';
+
+  currentQuiz.answered = false;
+
+  if (q.type === 'choice' || q.type === 'fill') {
+    renderChoiceQuestion(q, idx, total);
+  } else if (q.type === 'arrange') {
+    renderArrangeQuestion(q, idx, total);
+  }
+}
+
+function renderChoiceQuestion(q, idx, total) {
+  let html = `
+    <div class="quiz-card">
+      <div class="quiz-prompt">${q.prompt}</div>
+      <div class="quiz-hint">选择正确的答案</div>
+      <div class="quiz-options">`;
+  const letters = ['A','B','C','D'];
+  q.options.forEach((opt, i) => {
+    html += `<button class="quiz-option" onclick="submitAnswer(${i})">
+      <span class="opt-letter">${letters[i]}</span> ${opt}
+    </button>`;
+  });
+  html += `</div>
+    <div class="quiz-feedback" id="feedback"></div>
+    <button class="quiz-continue" id="continueBtn" onclick="nextQuestion()">继续 ▶</button>
+    </div>`;
+  document.getElementById('quizContent').innerHTML = html;
+}
+
+function renderArrangeQuestion(q, idx, total) {
+  // Shuffle the pool
+  const shuffled = [...q.pool].sort(() => Math.random() - 0.5);
+  window._arrangeState = { selected:[], pool:shuffled, answer:q.answer };
+
+  let poolHtml = shuffled.map((w,i) =>
+    `<span class="chip" onclick="selectChip(${i})">${w}</span>`
+  ).join('');
+
+  let html = `
+    <div class="quiz-card">
+      <div class="quiz-prompt">${q.prompt}</div>
+      <div class="quiz-hint">按顺序点击单词</div>
+      <div class="word-chips answer-zone" id="answerZone"></div>
+      <div class="word-pool" id="wordPool">${poolHtml}</div>
+      <div class="quiz-feedback" id="feedback"></div>
+      <button class="quiz-continue" id="continueBtn" onclick="nextQuestion()">继续 ▶</button>
+    </div>`;
+  document.getElementById('quizContent').innerHTML = html;
+}
+
+function selectChip(idx) {
+  if (currentQuiz.answered) return;
+  const s = window._arrangeState;
+  const word = s.pool[idx];
+  s.selected.push({ word, idx });
+  s.pool[idx] = null;
+
+  // Re-render
+  const zone = document.getElementById('answerZone');
+  zone.classList.add('filled');
+  zone.innerHTML = s.selected.map((item, i) =>
+    `<span class="chip selected" onclick="deselectChip(${i})">${item.word}</span>`
+  ).join('');
+
+  document.getElementById('wordPool').innerHTML = s.pool.map((w, i) => {
+    if (w === null) return '<span style="width:0;height:0;visibility:hidden;"></span>';
+    return `<span class="chip" onclick="selectChip(${i})">${w}</span>`;
+  }).join('');
+
+  // Check if answer is complete
+  if (s.selected.length === s.answer.length) {
+    const userAnswer = s.selected.map(x => x.word);
+    const correct = JSON.stringify(userAnswer) === JSON.stringify(s.answer);
+    checkArrangeAnswer(correct);
+  }
+}
+
+function deselectChip(idx) {
+  if (currentQuiz.answered) return;
+  const s = window._arrangeState;
+  const removed = s.selected.splice(idx, 1)[0];
+  s.pool[removed.idx] = removed.word;
+  // re-render via same logic
+  const zone = document.getElementById('answerZone');
+  zone.innerHTML = s.selected.map((item, i) =>
+    `<span class="chip selected" onclick="deselectChip(${i})">${item.word}</span>`
+  ).join('');
+  zone.classList.toggle('filled', s.selected.length > 0);
+
+  document.getElementById('wordPool').innerHTML = s.pool.map((w, i) => {
+    if (w === null) return '<span style="display:inline-block;width:0;height:0;"></span>';
+    return `<span class="chip" onclick="selectChip(${i})">${w}</span>`;
+  }).join('');
+}
+
+function checkArrangeAnswer(correct) {
+  currentQuiz.answered = true;
+  const fb = document.getElementById('feedback');
+  const cb = document.getElementById('continueBtn');
+  if (correct) {
+    currentQuiz.correctCount++;
+    fb.className = 'quiz-feedback correct show';
+    fb.textContent = '✅ 正确！';
+  } else {
+    loseHeart();
+    fb.className = 'quiz-feedback wrong show';
+    fb.textContent = `❌ 正确答案：${window._arrangeState.answer.join('')}`;
+  }
+  cb.classList.add('show');
+  document.querySelectorAll('.quiz-option').forEach(b => b.style.pointerEvents = 'none');
+  document.querySelectorAll('.chip').forEach(c => c.style.pointerEvents = 'none');
+}
+
+function submitAnswer(idx) {
+  if (currentQuiz.answered) return;
+  currentQuiz.answered = true;
+  const q = currentQuiz.questions[currentQuiz.currentIndex];
+  const correct = idx === q.answer;
+
+  const fb = document.getElementById('feedback');
+  const cb = document.getElementById('continueBtn');
+  const options = document.querySelectorAll('.quiz-option');
+
+  if (correct) {
+    currentQuiz.correctCount++;
+    options[idx].classList.add('correct');
+    fb.className = 'quiz-feedback correct show';
+    fb.textContent = '✅ 正确！做得好！';
+  } else {
+    loseHeart();
+    options[idx].classList.add('wrong');
+    options[q.answer].classList.add('correct');
+    fb.className = 'quiz-feedback wrong show';
+    fb.textContent = `❌ 正确答案是：${q.options[q.answer]}`;
+  }
+  cb.classList.add('show');
+  options.forEach(b => b.style.pointerEvents = 'none');
+}
+
+function nextQuestion() {
+  if (!currentQuiz) return;
+  currentQuiz.currentIndex++;
+  if (currentQuiz.currentIndex >= currentQuiz.questions.length) {
+    finishQuiz();
+  } else {
+    renderQuizQuestion();
+  }
+}
+
+function finishQuiz() {
+  const total = currentQuiz.questions.length;
+  const correct = currentQuiz.correctCount;
+  const pct = correct / total;
+  let stars = pct >= 0.9 ? 3 : pct >= 0.6 ? 2 : 1;
+  let xp = pct >= 0.9 ? 20 : pct >= 0.6 ? 12 : 5;
+  if (pct < 0.3) { stars = 0; xp = 2; }
+
+  // Save progress
+  const existing = state.completedLessons[quizLessonId] || 0;
+  state.completedLessons[quizLessonId] = Math.max(existing, stars);
+  addXP(xp);
+
+  // Show result
+  const emojis = ['😢','😊','🎉','👑'];
+  document.getElementById('resultEmoji').textContent = stars >= 3 ? '👑' : stars >= 2 ? '🎉' : stars >= 1 ? '😊' : '💪';
+  document.getElementById('resultXP').textContent = `+${xp} XP`;
+  document.getElementById('resultMsg').textContent =
+    stars >= 3 ? '完美！全部答对了！' :
+    stars >= 2 ? `很好！${correct}/${total} 正确` :
+    stars >= 1 ? `不错！${correct}/${total} 正确，继续加油！` :
+    `别灰心！${correct}/${total} 正确，多练几次吧！`;
+
+  showScreen('resultScreen');
+  currentQuiz = null;
+  quizLessonId = null;
+}
+
+function backToHome() {
+  showScreen('homeScreen');
+}
+
+// ==================== DIALOGUE DATA & ENGINE ====================
+const DIALOGUE_SCENES = [
+  {
+    id:'restaurant', icon:'🍽️', title:'餐厅点餐', desc:'レストランで注文', level:'easy',
+    script:[
+      { from:'mascot', jp:'いらっしゃいませ！何名様ですか？', cn:'欢迎光临！请问几位？' },
+      { choices:[
+        { jp:'一人です。', cn:'一个人。', next:1 },
+        { jp:'二人です。', cn:'两个人。', next:1 },
+      ]},
+      { from:'mascot', jp:'こちらへどうぞ。メニューをどうぞ。', cn:'这边请。请看菜单。' },
+      { from:'mascot', jp:'お決まりになりましたか？', cn:'您决定好了吗？' },
+      { choices:[
+        { jp:'ラーメンをお願いします。', cn:'请给我拉面。', next:2, correct:true },
+        { jp:'ラーメンが食べます。', cn:'吃拉面（语法错误）', next:2, hint:'点餐用「～をお願いします」更自然哦' },
+      ]},
+      { from:'mascot', jp:'かしこまりました。ラーメン一丁！', cn:'好的！拉面一份！' },
+      { from:'mascot', jp:'お会計は800円です。', cn:'一共800日元。' },
+      { choices:[
+        { jp:'ありがとうございました。ごちそうさまでした。', cn:'谢谢。我吃好了。', correct:true },
+        { jp:'すみません、お金がありません。', cn:'对不起，我没钱。', hint:'这样说会很尴尬的 😅' },
+      ]},
+      { from:'mascot', jp:'ありがとうございました！またお越しください。', cn:'谢谢光临！欢迎下次再来。' },
+    ]
+  },
+  {
+    id:'askDirection', icon:'🗺️', title:'问路', desc:'道を尋ねる', level:'easy',
+    script:[
+      { from:'mascot', jp:'すみません、駅はどこですか？', cn:'打扰一下，车站在哪里？' },
+      { choices:[
+        { jp:'まっすぐ行って、右に曲がってください。', cn:'直走，然后请右转。', correct:true },
+        { jp:'駅はあそこです。', cn:'车站在那边。', correct:true },
+      ]},
+      { from:'mascot', jp:'ありがとうございます。遠いですか？', cn:'谢谢。远吗？' },
+      { choices:[
+        { jp:'いいえ、歩いて5分ぐらいです。', cn:'不远，走路大约5分钟。', correct:true },
+        { jp:'はい、遠いです。', cn:'是的，很远。' },
+      ]},
+    ]
+  },
+  {
+    id:'selfIntro', icon:'🙋', title:'自我介绍', desc:'自己紹介', level:'easy',
+    script:[
+      { from:'mascot', jp:'はじめまして。私は田中です。お名前は？', cn:'初次见面，我是田中。你叫什么名字？' },
+      { choices:[
+        { jp:'はじめまして。[名前]です。どうぞよろしく。', cn:'初次见面，我是[名字]。请多关照。', correct:true },
+        { jp:'私は学生です。', cn:'我是学生。(答非所问)', hint:'对方问的是名字哦～' },
+      ]},
+      { from:'mascot', jp:'お仕事は何ですか？', cn:'你做什么工作？' },
+      { choices:[
+        { jp:'学生です。日本語を勉強しています。', cn:'我是学生，正在学日语。', correct:true },
+        { jp:'会社員です。', cn:'我是公司职员。', correct:true },
+      ]},
+    ]
+  },
+  {
+    id:'shopping', icon:'🛍️', title:'购物', desc:'買い物', level:'medium',
+    script:[
+      { from:'mascot', jp:'いらっしゃいませ。何をお探しですか？', cn:'欢迎光临，您找什么？' },
+      { choices:[
+        { jp:'Tシャツを見たいんですが。', cn:'我想看看T恤。', correct:true },
+        { jp:'Tシャツがほしいです。', cn:'我想要T恤。', correct:true },
+      ]},
+      { from:'mascot', jp:'こちらはいかがですか？サイズはMとLがございます。', cn:'这件怎么样？有M和L号。' },
+      { choices:[
+        { jp:'Mサイズを着てみてもいいですか？', cn:'可以试穿M号吗？', correct:true },
+        { jp:'高いですね。', cn:'好贵啊。', hint:'日本人通常不会这么直接说 😊' },
+      ]},
+    ]
+  },
+  {
+    id:'invite', icon:'🎉', title:'邀请朋友', desc:'友達を誘う（て形挑战）', level:'hard',
+    script:[
+      { from:'mascot', jp:'今週の土曜日、暇？一緒に映画を見に行かない？', cn:'这周六有空吗？一起去看电影吗？' },
+      { choices:[
+        { jp:'いいね！何時にどこで待ち合わせる？', cn:'好啊！几点在哪碰头？', correct:true },
+        { jp:'すみません、土曜日はちょっと...', cn:'对不起，周六有点...', correct:true },
+      ]},
+      { from:'mascot', jp:'駅前で2時はどう？', cn:'车站前2点怎么样？' },
+      { choices:[
+        { jp:'うん、いいよ。じゃあ、またあとで！', cn:'嗯，好啊。那回头见！', correct:true },
+        { jp:'2時は早すぎます。', cn:'2点太早了。' },
+      ]},
+    ]
+  },
+];
+
+let dialogueState = null;
+
+function initDialogue() {
+  const scenes = DIALOGUE_SCENES;
+  const scene = scenes[Math.floor(Math.random() * scenes.length)];
+  dialogueState = { scene, step:0, messages:[], ended:false };
+}
+
+function renderDialogueScene() {
+  if (!dialogueState) initDialogue();
+  const s = dialogueState;
+
+  document.getElementById('dialogueSceneInfo').innerHTML = `
+    <span class="scene-icon">${s.scene.icon}</span>
+    <div><div class="scene-title">${s.scene.title}</div><div class="scene-desc">${s.scene.desc} | ${s.scene.level==='easy'?'🟢简单':s.scene.level==='medium'?'🟡中等':'🔴挑战'}</div></div>
+  `;
+
+  // Render chat messages
+  const chat = document.getElementById('dialogueChat');
+  chat.innerHTML = s.messages.map(m => `
+    <div class="dialogue-msg ${m.from}">
+      <div class="dialogue-avatar">${m.from==='mascot' ? '🐱' : '🙋'}</div>
+      <div class="dialogue-bubble">
+        <span class="jp">${m.jp}</span>
+        ${m.cn ? `<span class="cn">${m.cn}</span>` : ''}
+      </div>
+    </div>
+  `).join('');
+  chat.scrollTop = chat.scrollHeight;
+
+  // Check if ended
+  if (s.ended) {
+    document.getElementById('dialogueChoices').innerHTML = '';
+    document.getElementById('dialogueEnd').style.display = 'block';
+    document.getElementById('dialogueEnd').innerHTML = `
+      <div class="dialogue-end">
+        <div class="end-icon">🎉</div>
+        <div style="font-weight:700;font-size:16px;margin:8px 0;">对话完成！</div>
+        <button class="result-btn" onclick="addXP(10);changeDialogueScene();">换个场景 (+10 XP)</button>
+      </div>`;
+    return;
+  }
+
+  document.getElementById('dialogueEnd').style.display = 'none';
+
+  // Process current step
+  const step = s.scene.script[s.step];
+  if (!step) {
+    s.ended = true;
+    renderDialogueScene();
+    return;
+  }
+
+  if (step.from === 'mascot') {
+    // Show mascot message then advance
+    if (s.step === 0 || s.messages.length === 0 || s.messages[s.messages.length-1].from !== 'mascot') {
+      s.messages.push({ from:'mascot', jp:step.jp, cn:step.cn || '' });
+      s.step++;
+      setTimeout(() => renderDialogueScene(), 600);
+    }
+  } else if (step.choices) {
+    // Show choices
+    let choicesHtml = '';
+    step.choices.forEach((c, i) => {
+      choicesHtml += `<button class="dialogue-choice" onclick="dialoguePick(${i})">
+        <span class="c-jp">${c.jp}</span>
+        <span class="c-cn">${c.cn}</span>
+      </button>`;
+    });
+    document.getElementById('dialogueChoices').innerHTML = choicesHtml;
+  }
+}
+
+function dialoguePick(idx) {
+  const s = dialogueState;
+  const step = s.scene.script[s.step];
+  if (!step || !step.choices) return;
+  const choice = step.choices[idx];
+
+  // Add user message
+  s.messages.push({ from:'user', jp:choice.jp, cn:choice.cn || '' });
+
+  // Show hint if any
+  if (choice.hint) {
+    s.messages.push({ from:'mascot', jp:'💡 ' + choice.hint, cn:'' });
+  }
+
+  if (choice.correct) addXP(2);
+
+  // Advance
+  s.step = choice.next || (s.step + 1);
+
+  // Check if next step is mascot message, if so auto-advance
+  const nextStep = s.scene.script[s.step];
+  if (nextStep && nextStep.from === 'mascot') {
+    renderDialogueScene(); // This will process mascot message
+  } else {
+    renderDialogueScene();
+  }
+}
+
+function changeDialogueScene() {
+  const scenes = DIALOGUE_SCENES;
+  const scene = scenes[Math.floor(Math.random() * scenes.length)];
+  dialogueState = { scene, step:0, messages:[], ended:false };
+  renderDialogueScene();
+}
+
+// ==================== FLASHCARD ENGINE ====================
+let fcDeck = [];
+let fcIndex = 0;
+let fcFilter = 'all'; // 'all' or module key
+let isFlipped = false;
+
+function initFlashcards() {
+  fcDeck = [...ALL_VOCAB];
+  // Add hard cards first
+  if (state.hardCards.length > 0) {
+    // We'll re-add them at the end
+  }
+  shuffleArray(fcDeck);
+  // move hard cards to front
+  const hards = state.hardCards.map(i => ALL_VOCAB[i]).filter(Boolean);
+  fcDeck = [...hards, ...fcDeck.filter(v => !hards.includes(v))];
+  fcIndex = 0;
+  isFlipped = false;
+
+  // Render filter chips
+  const filterDiv = document.getElementById('flashcardFilter');
+  filterDiv.innerHTML = `
+    <span class="vf-chip ${fcFilter==='all'?'active':''}" onclick="setFcFilter('all')">全部</span>
+    <span class="vf-chip ${fcFilter==='A'?'active':''}" onclick="setFcFilter('A')">A模块</span>
+    <span class="vf-chip ${fcFilter==='B'?'active':''}" onclick="setFcFilter('B')">B模块</span>
+    <span class="vf-chip ${fcFilter==='C'?'active':''}" onclick="setFcFilter('C')">C模块</span>
+  `;
+}
+
+function setFcFilter(f) {
+  fcFilter = f;
+  initFlashcards();
+  renderFlashcard();
+}
+
+function renderFlashcard() {
+  if (fcDeck.length === 0) { initFlashcards(); }
+  // Apply filter
+  let deck = fcFilter === 'all' ? fcDeck : fcDeck.filter(v => v.module === fcFilter);
+  if (deck.length === 0) { deck = fcDeck; }
+  if (fcIndex >= deck.length) fcIndex = 0;
+
+  const card = deck[fcIndex];
+  isFlipped = false;
+  document.getElementById('flashcard').classList.remove('flipped');
+  document.getElementById('fcWord').textContent = card.jp;
+  document.getElementById('fcReading').textContent = card.read;
+  document.getElementById('fcMeaning').textContent = card.cn;
+  document.getElementById('fcExample').textContent = card.ex || '';
+  document.getElementById('flashcardCount').textContent = `${fcIndex+1}/${deck.length}`;
+}
+
+function flipCard() {
+  isFlipped = !isFlipped;
+  document.getElementById('flashcard').classList.toggle('flipped', isFlipped);
+}
+
+function flashcardRate(rating) {
+  let deck = fcFilter === 'all' ? fcDeck : fcDeck.filter(v => v.module === fcFilter);
+  if (deck.length === 0) deck = fcDeck;
+  const card = deck[fcIndex];
+  const globalIdx = ALL_VOCAB.indexOf(card);
+
+  if (rating === 'hard') {
+    if (globalIdx >= 0 && !state.hardCards.includes(globalIdx)) {
+      state.hardCards.push(globalIdx);
+      saveState(state);
+    }
+  } else if (rating === 'easy') {
+    state.hardCards = state.hardCards.filter(i => i !== globalIdx);
+    saveState(state);
+    addXP(1);
+  }
+
+  if (rating === 'next' || rating === 'easy') {
+    fcIndex++;
+    if (fcIndex >= deck.length) {
+      fcIndex = 0;
+      shuffleArray(fcDeck);
+      showToast('🎉 完成一轮！');
+    }
+  }
+  isFlipped = false;
+  renderFlashcard();
+}
+
+// ==================== SUMMARY SCREEN ====================
+let summaryModule = 'A';
+function renderSummary() {
+  const mod = MODULES[summaryModule];
+  let html = `<div class="vocab-filter">
+    <span class="vf-chip ${summaryModule==='A'?'active':''}" onclick="setSummaryModule('A')">A模块</span>
+    <span class="vf-chip ${summaryModule==='B'?'active':''}" onclick="setSummaryModule('B')">B模块</span>
+    <span class="vf-chip ${summaryModule==='C'?'active':''}" onclick="setSummaryModule('C')">C模块</span>
+  </div>`;
+
+  mod.lessons.forEach(lesson => {
+    html += `<h3 style="margin:16px 0 8px;color:${mod.color};">第${lesson.num}课 ${lesson.title}</h3>`;
+    lesson.grammar.forEach(g => {
+      html += `<div class="grammar-card">
+        <div class="g-title">📌 ${g.title}</div>
+        <div class="g-formula">${g.formula}</div>
+        <div style="color:var(--sub);font-size:13px;margin:4px 0;">${g.meaning}</div>
+        ${g.exJp ? `<div class="g-example"><span class="jp">${g.exJp}</span><span class="cn">${g.exCn}</span></div>` : ''}
+      </div>`;
+    });
+    // vocab list
+    if (lesson.vocab.length > 0) {
+      html += `<div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 16px;">`;
+      lesson.vocab.forEach(v => {
+        html += `<span style="background:white;padding:4px 10px;border-radius:12px;font-size:13px;border:1px solid var(--border);">${v.jp} <small style="color:var(--sub)">${v.cn}</small></span>`;
+      });
+      html += `</div>`;
+    }
+  });
+  document.getElementById('summaryContent').innerHTML = html;
+  document.getElementById('summaryCount').textContent = `${mod.name} | ${mod.teacher}`;
+}
+
+function setSummaryModule(m) {
+  summaryModule = m;
+  renderSummary();
+}
+
+// ==================== UTILS ====================
+function shuffleArray(arr) {
+  for (let i = arr.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i+1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+}
+
+function showToast(msg, type='') {
+  const existing = document.querySelector('.toast');
+  if (existing) existing.remove();
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2000);
+}
+
+// ==================== INIT ====================
+function init() {
+  updateTopBar();
+  renderHome();
+}
+
+// On day change, restore hearts
+const today = new Date().toISOString().slice(0,10);
+if (state.lastStudyDate !== today && state.hearts < 5) {
+  state.hearts = 5;
+  saveState(state);
+}
+
+init();
+</script>
+</body>
+</html>
